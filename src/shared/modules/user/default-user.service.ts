@@ -48,18 +48,18 @@ export class DefaultUserService implements UserService {
   }
 
   public async updateById(userId: string, dto: UpdateUserDto): Promise<DocumentType<UserEntity>> {
-    return this.userModel.findByIdAndUpdate(userId, dto, { new: true }).orFail().exec();
+    return this.userModel.findByIdAndUpdate(userId, dto, { returnDocument: 'after' }).orFail().exec();
   }
 
   public async addToFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null> {
     return this.userModel
-      .findByIdAndUpdate(userId, { $addToSet: { favorites: offerId } }, { new: true })
+      .findByIdAndUpdate(userId, { $addToSet: { favorites: offerId } }, { returnDocument: 'after' })
       .exec();
   }
 
   public async removeFromFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null> {
     return this.userModel
-      .findByIdAndUpdate(userId, { $pull: { favorites: offerId } }, { new: true })
+      .findByIdAndUpdate(userId, { $pull: { favorites: offerId } }, { returnDocument: 'after' })
       .exec();
   }
 

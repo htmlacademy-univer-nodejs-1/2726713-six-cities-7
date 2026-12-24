@@ -50,11 +50,11 @@ export class AuthController extends Controller {
     }
 
     const token = await this.authService.createToken(user.id);
-    this.ok(res, mapToResponse(LoggedUserRdo, { ...user.toObject({ virtuals: true }), token }));
+    this.sendOk(res, mapToResponse(LoggedUserRdo, { ...user.toObject({ virtuals: true }), token }));
   }
 
   public async show(req: Request, res: Response): Promise<void> {
     const user = await this.userService.findById(requireCurrentUserId(req));
-    this.ok(res, mapToResponse(UserRdo, user));
+    this.sendOk(res, mapToResponse(UserRdo, user));
   }
 }

@@ -9,12 +9,14 @@ import { Logger } from '../../libs/logger/index.js';
 import { City, Component } from '../../types/index.js';
 import { mapToResponse } from '../../helpers/index.js';
 
+const CITY_NAMES: string[] = Object.values(City);
+
 type CityParams = {
   city: string;
 };
 
 function isCity(value: string): value is City {
-  return (Object.values(City) as string[]).includes(value);
+  return CITY_NAMES.includes(value);
 }
 
 @injectable()
@@ -33,11 +35,11 @@ export class CityController extends Controller {
     const { city } = req.params;
 
     if (!isCity(city)) {
-      throw new BadRequestError(`Unknown city «${city}». Available: ${Object.values(City).join(', ')}`);
+      throw new BadRequestError(`Unknown city «${city}». Available: ${CITY_NAMES.join(', ')}`);
     }
 
     const offers = await this.offerService.findPremiumByCity(city);
     const favoriteIds = await findCurrentUserFavoriteIds(req, this.userService);
-    this.ok(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
+    this.sendOk(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
   }
 }

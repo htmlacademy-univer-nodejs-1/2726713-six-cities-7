@@ -97,20 +97,20 @@ export class OfferController extends Controller {
   public async index(req: Request<unknown, unknown, unknown, OffersQuery>, res: Response): Promise<void> {
     const offers = await this.offerService.find(this.parseLimit(req.query.limit));
     const favoriteIds = await findCurrentUserFavoriteIds(req, this.userService);
-    this.ok(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
+    this.sendOk(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
   }
 
   public async create(req: Request<unknown, unknown, CreateOfferDto>, res: Response): Promise<void> {
     const authorId = requireCurrentUserId(req);
     const offer = await this.offerService.create({ ...req.body, authorId });
     const createdOffer = await this.offerService.findById(offer.id);
-    this.created(res, mapToResponse(OfferRdo, markFavorite(createdOffer, false)));
+    this.sendCreated(res, mapToResponse(OfferRdo, markFavorite(createdOffer, false)));
   }
 
   public async show(req: Request<OfferParams>, res: Response): Promise<void> {
     const offer = await this.offerService.findById(req.params.offerId);
     const favoriteIds = await findCurrentUserFavoriteIds(req, this.userService);
-    this.ok(res, mapToResponse(OfferRdo, markFavorite(offer, favoriteIds.has(offer.id))));
+    this.sendOk(res, mapToResponse(OfferRdo, markFavorite(offer, favoriteIds.has(offer.id))));
   }
 
   public async update(req: Request<OfferParams, unknown, UpdateOfferDto>, res: Response): Promise<void> {
@@ -123,13 +123,13 @@ export class OfferController extends Controller {
 
     const updatedOffer = await this.offerService.updateById(req.params.offerId, req.body);
     const favoriteIds = await this.userService.findFavoriteIds(userId);
-    this.ok(res, mapToResponse(OfferRdo, markFavorite(updatedOffer, favoriteIds.has(updatedOffer.id))));
+    this.sendOk(res, mapToResponse(OfferRdo, markFavorite(updatedOffer, favoriteIds.has(updatedOffer.id))));
   }
 
   public async remove(req: Request<OfferParams>, res: Response): Promise<void> {
     const userId = requireCurrentUserId(req);
     this.checkAuthor(await this.offerService.findById(req.params.offerId), userId);
     await this.offerService.deleteById(req.params.offerId);
-    this.noContent(res);
+    this.sendNoContent(res);
   }
 }

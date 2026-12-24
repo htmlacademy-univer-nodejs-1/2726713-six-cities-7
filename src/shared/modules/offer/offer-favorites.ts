@@ -4,7 +4,7 @@ import { OfferEntity } from './offer.entity.js';
 import { UserService } from '../user/user-service.interface.js';
 import { getCurrentUserId } from '../../libs/rest/index.js';
 
-export type OfferWithFavoriteFlag = ReturnType<DocumentType<OfferEntity>['toObject']> & {
+type OfferWithFavoriteFlag = ReturnType<DocumentType<OfferEntity>['toObject']> & {
   isFavorite: boolean;
 };
 

@@ -5,7 +5,7 @@ import { CITY_LOCATIONS } from '../../../const/index.js';
 
 const RATING_ROUNDING_FACTOR = 10;
 
-export type CityRdo = {
+type CityRdo = {
   name: City;
   location: LocationRdo;
 };

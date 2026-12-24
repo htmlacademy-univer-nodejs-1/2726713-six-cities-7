@@ -8,7 +8,7 @@ import { ValidationErrorDetail } from '../types/validation-error-detail.type.js'
 import { ErrorType } from '../types/error-type.enum.js';
 import { Logger } from '../../logger/index.js';
 import { Component } from '../../../types/index.js';
-import { deleteFile } from '../../../helpers/index.js';
+import { deleteFile, getErrorMessage } from '../../../helpers/index.js';
 
 const SERVER_ERROR_MESSAGE = 'Internal server error';
 const DOCUMENT_NOT_FOUND_MESSAGE = 'Requested document not found';
@@ -60,6 +60,11 @@ export class AppExceptionFilter implements ExceptionFilter {
     this.sendError(res, StatusCodes.BAD_REQUEST, { error: message, type: ErrorType.Validation });
   }
 
+  private handleInvalidDocument(error: mongoose.Error.ValidationError, req: Request, res: Response): void {
+    this.logger.warn(`${req.method} ${req.originalUrl} → 400: ${error.message}`);
+    this.sendError(res, StatusCodes.BAD_REQUEST, { error: error.message, type: ErrorType.Validation });
+  }
+
   private handleDocumentNotFound(error: mongoose.Error.DocumentNotFoundError, req: Request, res: Response): void {
     this.logger.warn(`${req.method} ${req.originalUrl} → 404: ${error.message}`);
     this.sendError(res, StatusCodes.NOT_FOUND, { error: DOCUMENT_NOT_FOUND_MESSAGE, type: ErrorType.NotFound });
@@ -70,20 +75,23 @@ export class AppExceptionFilter implements ExceptionFilter {
     this.sendError(res, StatusCodes.INTERNAL_SERVER_ERROR, { error: SERVER_ERROR_MESSAGE, type: ErrorType.Common });
   }
 
-  private removeUploadedFile(req: Request): void {
+  private async removeUploadedFile(req: Request): Promise<void> {
     const filePath = req.file?.path;
 
     if (!filePath) {
       return;
     }
 
-    deleteFile(filePath)
-      .then(() => this.logger.info(`Uploaded file removed after a failed request: ${filePath}`))
-      .catch((deleteError: Error) => this.logger.error(`Cannot remove uploaded file ${filePath}`, deleteError));
+    try {
+      await deleteFile(filePath);
+      this.logger.info(`Uploaded file removed after a failed request: ${filePath}`);
+    } catch (error: unknown) {
+      this.logger.warn(`Cannot remove uploaded file ${filePath}: ${getErrorMessage(error)}`);
+    }
   }
 
-  public catch(error: Error, req: Request, res: Response, next: NextFunction): void {
-    this.removeUploadedFile(req);
+  public async handle(error: Error, req: Request, res: Response, next: NextFunction): Promise<void> {
+    await this.removeUploadedFile(req);
 
     if (res.headersSent) {
       return next(error);
@@ -95,6 +103,10 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     if (error instanceof mongoose.Error.CastError) {
       return this.handleCastError(error, req, res);
+    }
+
+    if (error instanceof mongoose.Error.ValidationError) {
+      return this.handleInvalidDocument(error, req, res);
     }
 
     if (error instanceof mongoose.Error.DocumentNotFoundError) {

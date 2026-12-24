@@ -10,7 +10,7 @@ import { FILE_SIGNATURES, SignedMimeType } from '../const.js';
 
 const BYTES_IN_MEGABYTE = 1024 * 1024;
 
-export type UploadFileOptions = {
+type UploadFileOptions = {
   directory: string;
   fieldName: string;
   allowedTypes: readonly SignedMimeType[];
@@ -21,8 +21,8 @@ function isAllowedType(mimeType: string, allowedTypes: readonly string[]): mimeT
   return allowedTypes.includes(mimeType);
 }
 
-function hasSignature(content: Buffer, signature: readonly number[]): boolean {
-  return signature.every((byte, index) => content[index] === byte);
+function hasSignature(content: Buffer, signatureBytes: readonly number[]): boolean {
+  return signatureBytes.every((signatureByte, index) => content[index] === signatureByte);
 }
 
 export class UploadFileMiddleware implements Middleware {

@@ -1,7 +1,10 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsEnum, IsString, Length } from 'class-validator';
 import { UserType } from '../../../types/index.js';
+import { trimText } from '../../../helpers/index.js';
 
 export class CreateUserDto {
+  @Transform(trimText)
   @IsString()
   @Length(1, 15)
   public name!: string;

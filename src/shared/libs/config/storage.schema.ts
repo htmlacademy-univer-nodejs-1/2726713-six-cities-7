@@ -1,7 +1,4 @@
-import convict from 'convict';
-import validator from 'convict-format-with-validator';
-
-convict.addFormats(validator);
+import { convict } from './convict-with-formats.js';
 
 export type StorageSchema = {
   DB_HOST: string;

@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { inject, injectable } from 'inversify';
 import { UserService } from './user-service.interface.js';
 import { OfferService } from '../offer/offer-service.interface.js';
-import { markFavorites } from '../offer/offer-favorites.js';
+import { markFavorite } from '../offer/offer-favorites.js';
 import { OfferPreviewRdo } from '../offer/rdo/offer-preview.rdo.js';
 import {
   Controller,
@@ -49,19 +49,18 @@ export class FavoriteController extends Controller {
   }
 
   public async index(req: Request, res: Response): Promise<void> {
-    const userId = requireCurrentUserId(req);
-    const offers = await this.offerService.findFavorites(userId);
-    const favoriteIds = new Set(offers.map((offer) => offer.id));
-    this.ok(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
+    const offers = await this.offerService.findFavorites(requireCurrentUserId(req));
+    const favoriteOffers = offers.map((offer) => markFavorite(offer, true));
+    this.sendOk(res, mapToResponse(OfferPreviewRdo, favoriteOffers));
   }
 
   public async create(req: Request<OfferParams>, res: Response): Promise<void> {
     await this.userService.addToFavorites(requireCurrentUserId(req), req.params.offerId);
-    this.noContent(res);
+    this.sendNoContent(res);
   }
 
   public async remove(req: Request<OfferParams>, res: Response): Promise<void> {
     await this.userService.removeFromFavorites(requireCurrentUserId(req), req.params.offerId);
-    this.noContent(res);
+    this.sendNoContent(res);
   }
 }

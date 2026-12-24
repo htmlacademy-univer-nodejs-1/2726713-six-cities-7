@@ -93,7 +93,7 @@ export class UserController extends Controller {
     }
 
     const user = await this.userService.create(req.body, this.config.get('SALT'));
-    this.created(res, mapToResponse(UserRdo, user));
+    this.sendCreated(res, mapToResponse(UserRdo, user));
   }
 
   public async uploadAvatar(req: Request<UserParams>, res: Response): Promise<void> {
@@ -108,6 +108,6 @@ export class UserController extends Controller {
     const user = await this.userService.updateById(userId, { avatarPath: filename });
     await this.removePreviousAvatar(previousAvatarPath);
 
-    this.ok(res, mapToResponse(UserAvatarRdo, user));
+    this.sendOk(res, mapToResponse(UserAvatarRdo, user));
   }
 }

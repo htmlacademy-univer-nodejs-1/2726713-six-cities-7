@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { injectable } from 'inversify';
 import { HttpController } from './http-controller.interface.js';
 import { Route } from '../types/route.interface.js';
-import { toRequestHandler } from '../middleware/to-request-handler.js';
+import { createRequestHandler } from '../middleware/create-request-handler.js';
 import { Logger } from '../../logger/index.js';
 
 @injectable()
@@ -16,7 +16,7 @@ export abstract class Controller implements HttpController {
   ) {}
 
   protected addRoute(route: Route): void {
-    const middlewareHandlers = (route.middlewares ?? []).map(toRequestHandler);
+    const middlewareHandlers = (route.middlewares ?? []).map(createRequestHandler);
 
     this.router[route.method](route.path, ...middlewareHandlers, asyncHandler(route.handler.bind(this)));
     this.logger.info(`${this.constructor.name}: route registered ${route.method.toUpperCase()} ${route.path}`);
@@ -26,15 +26,15 @@ export abstract class Controller implements HttpController {
     res.status(statusCode).json(data);
   }
 
-  protected ok<T>(res: Response, data: T): void {
+  protected sendOk<T>(res: Response, data: T): void {
     this.send(res, StatusCodes.OK, data);
   }
 
-  protected created<T>(res: Response, data: T): void {
+  protected sendCreated<T>(res: Response, data: T): void {
     this.send(res, StatusCodes.CREATED, data);
   }
 
-  protected noContent(res: Response): void {
+  protected sendNoContent(res: Response): void {
     res.status(StatusCodes.NO_CONTENT).end();
   }
 }

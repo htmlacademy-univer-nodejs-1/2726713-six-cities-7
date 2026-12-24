@@ -8,6 +8,10 @@ import {
   getRandomItems,
 } from '../../helpers/index.js';
 
+const CITIES = Object.values(City);
+const OFFER_TYPES = Object.values(OfferType);
+const GOODS = Object.values(Good);
+
 const IMAGES_COUNT = 6;
 const MIN_RATING = 1;
 const MAX_RATING = 5;
@@ -31,7 +35,7 @@ export class TSVOfferGenerator implements OfferGenerator {
   ) {}
 
   public generate(): string {
-    const city = getRandomItem(Object.values(City));
+    const city = getRandomItem(CITIES);
     const { latitude, longitude } = CITY_LOCATIONS[city];
     const author = getRandomItem(this.mockData.users);
     const postDate = new Date(Date.now() - generateRandomValue(0, MAX_DAYS_AGO * MS_IN_DAY));
@@ -46,11 +50,11 @@ export class TSVOfferGenerator implements OfferGenerator {
       getRandomBoolean(),
       getRandomBoolean(),
       generateRandomValue(MIN_RATING, MAX_RATING, RATING_DECIMALS),
-      getRandomItem(Object.values(OfferType)),
+      getRandomItem(OFFER_TYPES),
       generateRandomValue(MIN_BEDROOMS, MAX_BEDROOMS),
       generateRandomValue(MIN_ADULTS, MAX_ADULTS),
       generateRandomValue(MIN_PRICE, MAX_PRICE),
-      getRandomItems(Object.values(Good)).join(';'),
+      getRandomItems(GOODS).join(';'),
       author.name,
       author.email,
       author.avatarPath ?? '',

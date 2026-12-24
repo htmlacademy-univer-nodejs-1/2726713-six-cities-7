@@ -865,12 +865,14 @@ components:
           $ref: '#/components/schemas/CityName'
         previewImage:
           type: string
+          format: uri
         images:
           type: array
           minItems: 6
           maxItems: 6
           items:
             type: string
+            format: uri
         isPremium:
           type: boolean
         type:

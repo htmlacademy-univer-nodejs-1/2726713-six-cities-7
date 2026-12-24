@@ -40,7 +40,7 @@ export class DefaultOfferService implements OfferService {
 
   public async updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity>> {
     return this.offerModel
-      .findByIdAndUpdate(offerId, dto, { new: true })
+      .findByIdAndUpdate(offerId, dto, { returnDocument: 'after' })
       .populate('authorId')
       .orFail()
       .exec();
@@ -102,7 +102,7 @@ export class DefaultOfferService implements OfferService {
             commentsCount: { $add: ['$commentsCount', 1] },
           },
         },
-      ], { new: true })
+      ], { returnDocument: 'after' })
       .exec();
   }
 }

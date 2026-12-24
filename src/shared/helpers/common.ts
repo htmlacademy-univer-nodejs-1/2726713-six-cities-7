@@ -1,5 +1,5 @@
-export function generateRandomValue(min: number, max: number, fractionDigits = 0): number {
-  return Number((Math.random() * (max - min) + min).toFixed(fractionDigits));
+export function generateRandomValue(lowerLimit: number, upperLimit: number, fractionDigits = 0): number {
+  return Number((Math.random() * (upperLimit - lowerLimit) + lowerLimit).toFixed(fractionDigits));
 }
 
 export function getRandomItem<T>(items: T[]): T {

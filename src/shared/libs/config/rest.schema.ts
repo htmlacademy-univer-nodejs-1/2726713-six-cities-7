@@ -1,4 +1,4 @@
-import convict from 'convict';
+import { convict } from './convict-with-formats.js';
 import { STORAGE_SETTINGS, StorageSchema } from './storage.schema.js';
 
 export type RestSchema = StorageSchema & {

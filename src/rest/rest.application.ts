@@ -7,7 +7,7 @@ import { inject, injectable } from 'inversify';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
-import { ExceptionFilter, HttpController, NotFoundError, toRequestHandler } from '../shared/libs/rest/index.js';
+import { ExceptionFilter, HttpController, NotFoundError, createRequestHandler } from '../shared/libs/rest/index.js';
 import { AuthenticateMiddleware, AuthService } from '../shared/modules/auth/index.js';
 import { Component } from '../shared/types/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
@@ -61,7 +61,7 @@ export class RestApplication {
 
   private initMiddleware(): void {
     this.server.use(express.json());
-    this.server.use(toRequestHandler(new AuthenticateMiddleware(this.authService)));
+    this.server.use(createRequestHandler(new AuthenticateMiddleware(this.authService)));
   }
 
   private initControllers(): void {
@@ -78,8 +78,8 @@ export class RestApplication {
   }
 
   private initExceptionFilters(): void {
-    this.server.use((error: Error, req: Request, res: Response, next: NextFunction) => {
-      this.exceptionFilter.catch(error, req, res, next);
+    this.server.use(async (error: Error, req: Request, res: Response, next: NextFunction) => {
+      await this.exceptionFilter.handle(error, req, res, next);
     });
   }
 

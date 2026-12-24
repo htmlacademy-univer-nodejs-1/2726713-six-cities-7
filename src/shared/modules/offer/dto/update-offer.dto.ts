@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -8,78 +8,81 @@ import {
   IsEnum,
   IsInt,
   IsObject,
-  IsOptional,
   IsString,
   Length,
+  Matches,
   Max,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { LocationDto } from './location.dto.js';
-import { OFFER_IMAGES_COUNT } from '../offer.constant.js';
+import { IMAGE_URL_MESSAGE, IMAGE_URL_PATTERN, OFFER_IMAGES_COUNT } from '../offer.constant.js';
 import { City, Good, OfferType } from '../../../types/index.js';
+import { trimText, validateIfDefined } from '../../../helpers/index.js';
 
 export class UpdateOfferDto {
-  @IsOptional()
+  @validateIfDefined()
+  @Transform(trimText)
   @IsString()
   @Length(10, 100)
   public title?: string;
 
-  @IsOptional()
+  @validateIfDefined()
+  @Transform(trimText)
   @IsString()
   @Length(20, 1024)
   public description?: string;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsEnum(City)
   public city?: City;
 
-  @IsOptional()
-  @IsString()
+  @validateIfDefined()
+  @Matches(IMAGE_URL_PATTERN, { message: IMAGE_URL_MESSAGE })
   @Length(1, 256)
   public previewImage?: string;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsArray()
   @ArrayMinSize(OFFER_IMAGES_COUNT)
   @ArrayMaxSize(OFFER_IMAGES_COUNT)
-  @IsString({ each: true })
+  @Matches(IMAGE_URL_PATTERN, { each: true, message: IMAGE_URL_MESSAGE })
   public images?: string[];
 
-  @IsOptional()
+  @validateIfDefined()
   @IsBoolean()
   public isPremium?: boolean;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsEnum(OfferType)
   public type?: OfferType;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsInt()
   @Min(1)
   @Max(8)
   public bedrooms?: number;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsInt()
   @Min(1)
   @Max(10)
   public maxAdults?: number;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsInt()
   @Min(100)
   @Max(100_000)
   public price?: number;
 
-  @IsOptional()
+  @validateIfDefined()
   @IsArray()
   @ArrayMinSize(1)
   @ArrayUnique()
   @IsEnum(Good, { each: true })
   public goods?: Good[];
 
-  @IsOptional()
+  @validateIfDefined()
   @IsObject()
   @ValidateNested()
   @Type(() => LocationDto)

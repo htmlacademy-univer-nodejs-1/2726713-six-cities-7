@@ -1,11 +1,4 @@
-export { OfferEntity, OfferModel, LocationEntity } from './offer.entity.js';
-export { CreateOfferDto } from './dto/create-offer.dto.js';
-export { UpdateOfferDto } from './dto/update-offer.dto.js';
-export { OfferRdo } from './rdo/offer.rdo.js';
-export { OfferPreviewRdo } from './rdo/offer-preview.rdo.js';
+export { OfferModel } from './offer.entity.js';
 export type { OfferService } from './offer-service.interface.js';
 export { DefaultOfferService } from './default-offer.service.js';
-export { OfferController } from './offer.controller.js';
-export { CityController } from './city.controller.js';
-export { markFavorite, markFavorites, findCurrentUserFavoriteIds } from './offer-favorites.js';
 export { createOfferContainer } from './offer.container.js';

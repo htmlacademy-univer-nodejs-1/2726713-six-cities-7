@@ -3,7 +3,7 @@ import { City, Good, OfferType } from '../../types/index.js';
 import { UserEntity } from '../user/index.js';
 
 @modelOptions({ schemaOptions: { _id: false } })
-export class LocationEntity {
+class LocationEntity {
   @prop({ required: true })
   public latitude!: number;
 
